@@ -1,0 +1,1 @@
+"""QueryAgent RAG layer — personalized retrieval over schema, docs, and Q→SQL pairs."""

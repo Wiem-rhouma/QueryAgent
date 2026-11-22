@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QueryAgent — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:     #0d0f14;
+      --ink-2:   #2a2d36;
+      --ink-3:   #5a5f72;
+      --mist:    #f0f2f7;
+      --white:   #ffffff;
+      --accent:  #4361ee;
+      --accent2: #7b2ff7;
+      --success: #06d6a0;
+      --danger:  #ef233c;
+      --radius:  14px;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      background: var(--ink);
+      color: var(--white);
+      overflow: hidden;
+    }
+
+    /* ── Animated background ── */
+    .bg {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse 80% 60% at 20% 10%, #1a1060 0%, transparent 60%),
+                  radial-gradient(ellipse 60% 50% at 80% 90%, #0a2a5e 0%, transparent 55%),
+                  var(--ink);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.35;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 500px; height: 500px; background: #4361ee; top: -150px; left: -100px; animation-delay: 0s; }
+    .orb-2 { width: 350px; height: 350px; background: #7b2ff7; bottom: -100px; right: -80px; animation-delay: -4s; }
+    .orb-3 { width: 250px; height: 250px; background: #06d6a0; top: 40%; left: 55%; animation-delay: -8s; opacity: 0.15; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    /* Grid lines overlay */
+    .grid-lines {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* ── Layout ── */
+    .page {
+      position: relative; z-index: 1;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 460px;
+    }
+
+    /* ── Left panel ── */
+    .left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 52px 64px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: grid; place-items: center;
+    }
+
+    .brand-icon svg { width: 22px; height: 22px; color: #fff; }
+
+    .brand-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero {
+      max-width: 520px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(67,97,238,0.15);
+      border: 1px solid rgba(67,97,238,0.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #a5b4fc;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+    }
+
+    .hero-tag span { width: 6px; height: 6px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 4vw, 58px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, #818cf8, #a78bfa, #06d6a0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 17px;
+      font-weight: 300;
+      line-height: 1.7;
+      color: rgba(255,255,255,0.55);
+      max-width: 440px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 48px;
+    }
+
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--white);
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.4);
+      margin-top: 2px;
+    }
+
+    /* ── Right panel — login card ── */
+    .right {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(24px);
+      border-left: 1px solid rgba(255,255,255,0.07);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 52px 48px;
+    }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .card-sub {
+      font-size: 14px;
+      color: rgba(255,255,255,0.45);
+      margin-bottom: 40px;
+    }
+
+    /* Role selector */
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .role-tab {
+      padding: 14px 10px;
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.03);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .role-tab:hover { border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); }
+
+    .role-tab.active {
+      border-color: var(--accent);
+      background: rgba(67,97,238,0.15);
+    }
+
+    .role-tab-icon { font-size: 22px; margin-bottom: 6px; }
+
+    .role-tab-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.8);
+    }
+
+    .role-tab-desc {
+      font-size: 11px;
+      color: rgba(255,255,255,0.35);
+      margin-top: 3px;
+    }
+
+    .role-tab.active .role-tab-name { color: #a5b4fc; }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap svg {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px; height: 16px;
+      color: rgba(255,255,255,0.25);
+      pointer-events: none;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 14px 16px 14px 44px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius);
+      color: var(--white);
+      font-size: 15px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    input::placeholder { color: rgba(255,255,255,0.2); }
+
+    input:focus {
+      border-color: var(--accent);
+      background: rgba(67,97,238,0.1);
+    }
+
+    /* Error message */
+    .error-msg {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: rgba(239,35,60,0.12);
+      border: 1px solid rgba(239,35,60,0.25);
+      border-radius: 10px;
+      color: #ff8096;
+      font-size: 13px;
+      margin-bottom: 18px;
+      animation: shake 0.4s ease;
+    }
+    .error-msg.show { display: flex; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25%       { transform: translateX(-6px); }
+      75%       { transform: translateX(6px); }
+    }
+
+    /* Submit button */
+    .btn-login {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      border-radius: var(--radius);
+      color: var(--white);
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 8px 32px rgba(67,97,238,0.4);
+      margin-top: 8px;
+    }
+
+    .btn-login::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn-login:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(67,97,238,0.5); }
+    .btn-login:hover::before { opacity: 1; }
+    .btn-login:active { transform: translateY(0); }
+
+    .btn-login.loading { pointer-events: none; }
+    .btn-login.loading .btn-text { opacity: 0; }
+    .btn-login.loading .btn-spinner { display: block; }
+
+    .btn-spinner {
+      display: none;
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spinner-ring {
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Footer hint */
+    .demo-hint {
+      margin-top: 28px;
+      padding: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.3);
+      line-height: 1.6;
+    }
+
+    .demo-hint strong { color: rgba(255,255,255,0.55); }
+
+    /* Mobile */
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; }
+      .left { display: none; }
+      .right { border-left: none; padding: 40px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<div class="grid-lines"></div>
+
+<div class="page">
+
+  <!-- LEFT: hero -->
+  <div class="left">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          <path d="M11 8v6M8 11h6"/>
+        </svg>
+      </div>
+      <span class="brand-name">QueryAgent</span>
+    </div>
+
+    <div class="hero">
+      <div class="hero-tag">
+        <span></span> Live · Connected to your database
+      </div>
+      <h1>Ask your data<br/>in <em>plain English</em></h1>
+      <p>No SQL knowledge required. QueryAgent understands your question, writes the query, runs it, and shows you the answer — instantly.</p>
+    </div>
+
+    <div class="stats">
+      <div>
+        <div class="stat-num">Any DB</div>
+        <div class="stat-label">PostgreSQL · MySQL · SQLite</div>
+      </div>
+      <div>
+        <div class="stat-num">24 / 7</div>
+        <div class="stat-label">Always available</div>
+      </div>
+      <div>
+        <div class="stat-num">RAG</div>
+        <div class="stat-label">Context-aware answers</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: login card -->
+  <div class="right">
+    <div class="card-title">Welcome back</div>
+    <div class="card-sub">Sign in to your workspace</div>
+
+    <!-- Role selector -->
+    <div class="role-tabs">
+      <div class="role-tab active" data-role="admin" onclick="selectRole('admin', this)">
+        <div class="role-tab-icon">🛡️</div>
+        <div class="role-tab-name">Admin</div>
+        <div class="role-tab-desc">Full access + training</div>
+      </div>
+      <div class="role-tab" data-role="user" onclick="selectRole('user', this)">
+        <div class="role-tab-icon">💬</div>
+        <div class="role-tab-name">User</div>
+        <div class="role-tab-desc">Ask questions only</div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <input type="hidden" id="roleInput" value="admin" />
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <input type="text" id="username" placeholder="Enter your username" autocomplete="username" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required />
+        </div>
+      </div>
+
+      <div class="error-msg" id="errorMsg">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>
+        </svg>
+        <span id="errorText">Invalid username or password</span>
+      </div>
+
+      <button type="submit" class="btn-login" id="loginBtn">
+        <span class="btn-text">Sign In</span>
+        <span class="btn-spinner">
+          <span class="spinner-ring"></span>
+        </span>
+      </button>
+    </form>
+
+    <div class="demo-hint">
+      <strong>Demo credentials:</strong><br/>
+      Admin → <strong>admin</strong> / <strong>admin123</strong><br/>
+      User &nbsp;→ <strong>user</strong> / <strong>user123</strong>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedRole = 'admin';
+
+  function selectRole(role, el) {
+    selectedRole = role;
+    document.getElementById('roleInput').value = role;
+    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    const errorMsg = document.getElementById('errorMsg');
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    // Hide error, show loading
+    errorMsg.classList.remove('show');
+    btn.classList.add('loading');
+    btn.querySelector('.btn-spinner').style.display = 'flex';
+    btn.querySelector('.btn-text').style.opacity = '0';
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, role: selectedRole })
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.token) {
+        // Store token + role
+        localStorage.setItem('qa_token', data.token);
+        localStorage.setItem('qa_role', data.role);
+        localStorage.setItem('qa_username', data.username);
+        // Redirect based on role
+        window.location.href = data.role === 'admin' ? '/admin' : '/chat';
+      } else {
+        showError(data.detail || 'Invalid username or password');
+      }
+    } catch (err) {
+      showError('Cannot reach server. Is the backend running?');
+    } finally {
+      btn.classList.remove('loading');
+      btn.querySelector('.btn-spinner').style.display = 'none';
+      btn.querySelector('.btn-text').style.opacity = '1';
+    }
+  }
+
+  function showError(msg) {
+    document.getElementById('errorText').textContent = msg;
+    document.getElementById('errorMsg').classList.add('show');
+  }
+
+  // Auto-fill role based on tab selection for UX
+  document.getElementById('username').addEventListener('focus', function() {
+    if (!this.value) this.value = selectedRole === 'admin' ? 'admin' : 'user';
+  });
+</script>
+</body>
+</html>
