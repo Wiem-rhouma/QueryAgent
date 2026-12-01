@@ -46,7 +46,7 @@ The demo database used during development is [Pagila](https://github.com/devrimg
 
 ## Configuration
 
-All secrets are read from `.env` (never committed). See `.env.example`:
+All secrets are read from `.env` . See `.env.example`:
 
 ```
 GROQ_API_KEY=your_key_here
