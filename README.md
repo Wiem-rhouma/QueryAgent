@@ -2,7 +2,7 @@
 
 QueryAgent lets a user ask questions about a PostgreSQL database in plain language. It turns each question into SQL, runs it, and returns a table, a chart and a short summary.
 
-Built as a PFA (end-of-year project) at FS Sfax by **[Your name]** and **[Binome name]**.
+Built as a PFA (end-of-year project) at FS Sfax .
 
 > **Credit:** this project is built on top of [Vanna 2.0](https://github.com/vanna-ai/vanna) (MIT license). The Vanna code and its license are kept in this repository. The parts listed under "What we built" are our own work.
 
@@ -58,10 +58,6 @@ JWT_SECRET=change_me
 - "Top 10 customers by total payments"
 - "Monthly rental revenue for 2005"
 
-## Status and limitations
-
-- [Add what works well, e.g. accuracy on your test questions.]
-- [Add known limits, e.g. PostgreSQL only, English questions.]
 
 ## License
 
